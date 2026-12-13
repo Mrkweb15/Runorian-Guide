@@ -1,0 +1,23 @@
+# Render Blueprint: New + -> Blueprint, then pick this repo.
+# Render asks for each value marked "sync: false" when you create it.
+services:
+  - type: worker
+    name: runorian-guide
+    runtime: node
+    plan: starter
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_GUILD_ID
+        sync: false
+      - key: GITHUB_REPO
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

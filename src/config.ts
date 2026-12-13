@@ -11,18 +11,17 @@ function optional(name: string, fallback: string): string {
   return process.env[name]?.trim() || fallback;
 }
 
+function list(name: string, fallback: string): string[] {
+  return optional(name, fallback)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 const repo = required("GITHUB_REPO");
 const [owner, name] = repo.split("/");
 if (!owner || !name) {
   console.error(`GITHUB_REPO must look like "owner/name", got "${repo}".`);
-  process.exit(1);
-}
-
-const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
-type Effort = (typeof EFFORTS)[number];
-const effort = optional("CLAUDE_EFFORT", "medium") as Effort;
-if (!EFFORTS.includes(effort)) {
-  console.error(`CLAUDE_EFFORT must be one of ${EFFORTS.join(", ")}.`);
   process.exit(1);
 }
 
@@ -36,13 +35,8 @@ export const config = {
   githubBranch: process.env.GITHUB_BRANCH?.trim() || undefined,
   githubToken: required("GITHUB_TOKEN"),
 
-  model: optional("CLAUDE_MODEL", "claude-opus-5-5"),
-  effort,
-
   refreshMinutes: Number(optional("REFRESH_MINUTES", "60")),
-  maxKnowledgeChars: Number(optional("MAX_KNOWLEDGE_CHARS", "2500000")),
-  extraExcludes: optional("EXCLUDE_PATHS", "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
+  /** File types the bot searches. Docs by default: code makes poor answers for players. */
+  searchExtensions: new Set(list("SEARCH_EXTENSIONS", "md,mdx,txt,rst,adoc").map((e) => e.toLowerCase())),
+  extraExcludes: list("EXCLUDE_PATHS", ""),
 };

@@ -11,15 +11,15 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { config } from "./config.ts";
-import { askAboutGame, knowledgeSummary, syncKnowledge } from "./claude.ts";
+import { answerQuestion, knowledgeSummary, syncKnowledge } from "./search.ts";
 
-const COOLDOWN_MS = 10_000; // per user, to keep API spend in check
+const COOLDOWN_MS = 3_000; // per user, to stop spam
 const lastAsked = new Map<string, number>();
 
 const commands = [
   new SlashCommandBuilder()
     .setName("ask")
-    .setDescription("Ask a question about the game")
+    .setDescription("Search the Runoria docs")
     .addStringOption((o) =>
       o.setName("question").setDescription("What do you want to know?").setRequired(true).setMaxLength(1000),
     ),
@@ -59,9 +59,9 @@ function onCooldown(userId: string): boolean {
   return false;
 }
 
-async function answer(question: string, asker: string): Promise<string> {
+function answer(question: string): string {
   try {
-    return await askAboutGame(question, asker);
+    return answerQuestion(question);
   } catch (err) {
     console.error("Failed to answer:", err);
     return "Something went wrong while I was looking that up. Please try again in a bit.";
@@ -74,10 +74,8 @@ async function handleAsk(interaction: ChatInputCommandInteraction) {
     return;
   }
   const question = interaction.options.getString("question", true);
-  await interaction.deferReply(); // answers can take a while
-  const reply = await answer(question, interaction.user.displayName);
-  const [first, ...more] = chunk(`> ${question}\n\n${reply}`);
-  await interaction.editReply(first);
+  const [first, ...more] = chunk(`> ${question}\n\n${answer(question)}`);
+  await interaction.reply(first);
   for (const part of more) await interaction.followUp(part);
 }
 
@@ -102,9 +100,7 @@ async function handleMention(message: Message, botId: string) {
     await message.react("⏳");
     return;
   }
-  if ("sendTyping" in message.channel) await message.channel.sendTyping();
-  const reply = await answer(question, message.member?.displayName ?? message.author.displayName);
-  const [first, ...more] = chunk(reply);
+  const [first, ...more] = chunk(answer(question));
   await message.reply(first);
   for (const part of more) await message.reply(part);
 }
