@@ -1,0 +1,23 @@
+{
+  "name": "runorian-guide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Discord bot that answers questions about Runoria using its GitHub repo",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "discord.js": "^14.28.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2"
+  }
+}
